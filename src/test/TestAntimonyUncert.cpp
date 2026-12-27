@@ -224,6 +224,30 @@ TEST(AntimonyUncert, test_externalParameter3)
   compareFileTranslation("externalParameter3");
 }
 
+TEST(AntimonyUncert, test_externalParameter4_txt)
+{
+  compareStringTranslation("a.externalParameter is \"http://my.url/\"", "externalParameter4.xml");
+}
+
+TEST(AntimonyUncert, test_externalParameter4)
+{
+  compareFileTranslation("externalParameter4");
+}
+
+//An 'uncertParameter' has no bounds, even if its type may also be used for an 'uncertSpan'.
+TEST(AntimonyUncert, test_uncertParameter_no_value)
+{
+  clearPreviousLoads();
+  string filename = TestDataDirectory + "uncertParameter_no_value.xml";
+  EXPECT_TRUE(loadSBMLFile(filename.c_str()) != -1);
+  string antimony = getAntimonyString(NULL);
+  EXPECT_NE(antimony.find("a.range = {0, 1}"), string::npos);
+  EXPECT_NE(antimony.find("a.externalParameter is \"http://my.url/\""), string::npos);
+  EXPECT_EQ(antimony.find("a.externalParameter ="), string::npos);
+  EXPECT_TRUE(loadAntimonyString(antimony.c_str()) != -1);
+  freeAll();
+}
+
 TEST(AntimonyUncert, test_distribution_txt)
 {
   compareStringTranslation("a.distribution = normal(3, x)", "distribution.xml");
